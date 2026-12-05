@@ -1,0 +1,209 @@
+name: sentinel-ai
+
+x-backend-env: &backend-env
+  APP_NAME: "Sentinel AI"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: "${APP_KEY:?Set APP_KEY in deployment/docker/.env}"
+  APP_URL: "${APP_URL:-http://localhost:8000}"
+  FRONTEND_URL: "${FRONTEND_URL:-http://localhost:8080}"
+  APP_LOCALE: en
+  APP_FALLBACK_LOCALE: en
+  APP_FAKER_LOCALE: en_US
+  BCRYPT_ROUNDS: "12"
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: info
+
+  DB_CONNECTION: mysql
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_DATABASE: sentinel_ai
+  DB_USERNAME: sentinel
+  DB_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in deployment/docker/.env}"
+
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  SESSION_DRIVER: redis
+  SESSION_LIFETIME: "120"
+  REDIS_CLIENT: phpredis
+  REDIS_HOST: redis
+  REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in deployment/docker/.env}"
+  REDIS_PORT: "6379"
+
+  FILESYSTEM_DISK: local
+  BROADCAST_CONNECTION: log
+  MAIL_MAILER: log
+  MAIL_FROM_ADDRESS: "${MAIL_FROM_ADDRESS:-security@sentinel.example.com}"
+  MAIL_FROM_NAME: "${APP_NAME:-Sentinel AI}"
+
+  SCANNER_URL: http://scanner:8100
+  SCANNER_API_KEY: "${SCANNER_API_KEY:?Set SCANNER_API_KEY in deployment/docker/.env}"
+  SCANNER_CALLBACK_URL: http://nginx/api/internal/scanner/callback
+  SCANNER_CALLBACK_TOKEN: "${SCANNER_CALLBACK_TOKEN:?Set SCANNER_CALLBACK_TOKEN in deployment/docker/.env}"
+  SCANNER_TIMEOUT: "30"
+
+  AI_PROVIDER: "${AI_PROVIDER:-none}"
+  AI_API_KEY: "${AI_API_KEY:-}"
+  AI_BASE_URL: "${AI_BASE_URL:-https://api.openai.com/v1}"
+  AI_MODEL: "${AI_MODEL:-gpt-4o-mini}"
+  AI_TIMEOUT: "45"
+  AI_MAX_TOKENS: "1200"
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: sentinel_ai
+      MYSQL_USER: sentinel
+      MYSQL_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in deployment/docker/.env}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in deployment/docker/.env}"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - sentinel_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - sentinel
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in deployment/docker/.env}"]
+    volumes:
+      - sentinel_redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    environment:
+      REDIS_PASSWORD: "${REDIS_PASSWORD:?Set REDIS_PASSWORD in deployment/docker/.env}"
+    networks:
+      - sentinel
+
+  code-init:
+    image: sentinel-backend:local
+    command: ["sh", "-c", "cp -a /var/www/html/. /mnt/ && chown -R www-data:www-data /mnt/storage /mnt/bootstrap/cache"]
+    volumes:
+      - backend_code:/mnt
+    restart: "no"
+    networks:
+      - sentinel
+
+  backend:
+    image: sentinel-backend:local
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile.backend
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+    volumes:
+      - backend_code:/var/www/html
+    depends_on:
+      code-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - sentinel
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-8000}:80"
+    volumes:
+      - backend_code:/var/www/html:ro
+      - ./nginx-api.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      code-init:
+        condition: service_completed_successfully
+      backend:
+        condition: service_started
+    networks:
+      - sentinel
+
+  worker:
+    image: sentinel-backend:local
+    restart: unless-stopped
+    user: www-data
+    command: ["php", "artisan", "queue:work", "redis", "--sleep=3", "--tries=3", "--max-time=3600", "--memory=256"]
+    environment:
+      <<: *backend-env
+    volumes:
+      - backend_code:/var/www/html
+    depends_on:
+      code-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - sentinel
+
+  scheduler:
+    image: sentinel-backend:local
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      <<: *backend-env
+    volumes:
+      - backend_code:/var/www/html
+    depends_on:
+      code-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - sentinel
+
+  scanner:
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile.scanner
+    image: sentinel-scanner:local
+    restart: unless-stopped
+    environment:
+      SENTINEL_SCANNER_API_KEY: "${SCANNER_API_KEY:?Set SCANNER_API_KEY in deployment/docker/.env}"
+      SENTINEL_HOST: 0.0.0.0
+      SENTINEL_PORT: "8100"
+      SENTINEL_LOG_LEVEL: info
+    expose:
+      - "8100"
+    networks:
+      - sentinel
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile.frontend
+      args:
+        VITE_API_URL: "${VITE_API_URL:-http://localhost:8000/api/v1}"
+    image: sentinel-frontend:local
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    networks:
+      - sentinel
+
+volumes:
+  sentinel_db:
+  sentinel_redis:
+  backend_code:
+
+networks:
+  sentinel:
+    driver: bridge

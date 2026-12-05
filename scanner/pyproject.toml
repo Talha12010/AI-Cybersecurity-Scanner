@@ -1,0 +1,16 @@
+[project]
+name = "sentinel-ai-scanner"
+version = "1.0.0"
+description = "Sentinel AI modular website security scanning engine"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

@@ -1,0 +1,875 @@
+# PROJECT: SENTINEL AI — AI-Powered Cybersecurity Scanning & Vulnerability Assessment Platform
+
+## 1. Project Overview
+
+Build a complete, professional, production-ready SaaS platform named **Sentinel AI**.
+
+Sentinel AI is an AI-powered website security assessment platform that allows users to scan their own websites or websites they are explicitly authorized to test.
+
+The platform must analyze website security, identify vulnerabilities, evaluate SSL certificates, inspect HTTP security headers, detect outdated dependencies, identify common web security misconfigurations, and generate detailed security reports.
+
+The platform must have a modern SaaS interface, a powerful Python-based scanning engine, a Laravel backend, a React frontend, and an SQL database.
+
+This must be a real working application, not a static dashboard or frontend-only demonstration.
+
+## 2. Technology Stack
+
+### Frontend
+- React.js
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Lucide Icons
+- Recharts for analytics
+- Axios for API communication
+
+### Backend
+- Laravel (latest stable version)
+- PHP
+- REST API architecture
+- Laravel Sanctum authentication
+- Laravel Queues and Jobs
+- Laravel Scheduler
+- Role-based access control
+
+### Security Scanning Engine
+- Python 3.12+
+- FastAPI
+- HTTPX
+- BeautifulSoup
+- SSL certificate inspection
+- Python dependency and version analysis
+- Custom modular security testing engine
+
+### Database
+- MySQL 8
+- Proper relational database design
+- Database migrations
+- Indexing and foreign keys
+
+### Infrastructure
+- Redis for queues and caching
+- Supervisor for background workers
+- Nginx
+- Docker support optional, not mandatory
+- Cloud deployment support
+
+## 3. User Roles
+
+Create three roles:
+
+### Super Administrator
+- Manage all users.
+- View all scanning activity.
+- Manage subscription plans.
+- Manage platform settings.
+- View system health.
+- Manage scan limits.
+- Manage security scanning modules.
+- View application logs.
+
+### Customer
+- Register and log in.
+- Add authorized websites.
+- Verify website ownership.
+- Start security scans.
+- View scan history.
+- Review vulnerabilities.
+- Download reports.
+- Manage account and subscriptions.
+
+### Security Analyst
+- View assigned websites.
+- Review vulnerabilities.
+- Add manual security findings.
+- Update vulnerability status.
+- Generate professional reports.
+- Manage remediation notes.
+
+## 4. Authentication System
+
+Implement:
+- User registration.
+- Email verification.
+- Secure login and logout.
+- Forgot password.
+- Password reset.
+- Two-factor authentication.
+- Session management.
+- Account settings.
+- Profile management.
+- Role-based permissions.
+
+Use secure password hashing and protect all API endpoints.
+
+## 5. Main Dashboard
+
+Create a professional cybersecurity dashboard.
+
+Display:
+
+- Total registered websites.
+- Total scans performed.
+- Critical vulnerabilities.
+- High-risk vulnerabilities.
+- Medium-risk vulnerabilities.
+- Low-risk vulnerabilities.
+- Security score.
+- Recent scanning activity.
+- Vulnerability distribution.
+- Website security status.
+- Scan performance analytics.
+
+Include interactive charts and graphs.
+
+The dashboard should update using real database information, not hardcoded numbers.
+
+## 6. Website Management
+
+Users must be able to add websites.
+
+Website fields:
+- Website name.
+- Domain name.
+- Website URL.
+- Description.
+- Verification status.
+- Last scan date.
+- Current security score.
+
+### Website ownership verification
+
+Implement:
+- DNS TXT record verification.
+- HTTP verification file.
+- HTML meta-tag verification.
+
+Do not allow scanning of arbitrary third-party websites without authorization.
+
+Only allow scans after successful ownership verification or an explicitly approved authorization workflow.
+
+Provide a clear authorization confirmation before every first scan.
+
+## 7. Website Security Scanning Engine
+
+Develop a modular Python scanning engine.
+
+Each scanning module must work independently.
+
+### Module A: SSL/TLS Security Scanner
+
+Analyze:
+
+- SSL certificate validity.
+- Certificate expiration date.
+- Certificate issuer.
+- Certificate hostname matching.
+- Certificate chain validity.
+- HTTPS availability.
+- HTTP-to-HTTPS redirection.
+- TLS protocol versions.
+- Weak or deprecated TLS configurations where safely detectable.
+- Certificate expiration warnings.
+
+Provide clear results and remediation recommendations.
+
+### Module B: HTTP Security Headers Scanner
+
+Analyze these headers:
+
+- Strict-Transport-Security.
+- Content-Security-Policy.
+- X-Frame-Options.
+- X-Content-Type-Options.
+- Referrer-Policy.
+- Permissions-Policy.
+- Cross-Origin-Resource-Policy.
+- Cross-Origin-Opener-Policy.
+
+For every header:
+- Check whether it exists.
+- Inspect its configuration.
+- Identify common misconfigurations.
+- Explain the security impact.
+- Recommend a suitable configuration.
+
+Do not mark every missing header as a critical vulnerability. Evaluate the actual security context.
+
+### Module C: Website Configuration Scanner
+
+Check for:
+
+- Directory listing exposure.
+- Publicly accessible configuration files.
+- Exposed environment files.
+- Public backup files.
+- Debug mode exposure.
+- Insecure cookie attributes.
+- Unnecessary server information disclosure.
+- Insecure HTTP methods.
+- Publicly exposed administrative endpoints.
+
+Use a strict allowlist and non-destructive HTTP requests.
+
+Never download or retain sensitive file contents. Record only the minimum evidence necessary.
+
+### Module D: Outdated Dependency Scanner
+
+Identify technologies and dependencies used by a website.
+
+Detect:
+
+- CMS platforms.
+- CMS versions where reliably identifiable.
+- JavaScript libraries.
+- Publicly identifiable frontend dependencies.
+- Common server technologies.
+- Exposed version information.
+
+Compare detected versions with trusted vulnerability databases and official security advisories.
+
+Integrate:
+- OSV vulnerability database.
+- GitHub Security Advisories where accessible.
+- NVD CVE database.
+
+For each finding show:
+- Package name.
+- Detected version.
+- Fixed version if available.
+- CVE identifier.
+- CVSS severity.
+- Vulnerability description.
+- Official advisory reference.
+- Recommended upgrade.
+
+Do not claim a package is vulnerable based on its name alone. Require reliable version and advisory matching.
+
+### Module E: Safe Web Vulnerability Checks
+
+Implement safe, non-destructive checks for:
+
+- Common security misconfigurations.
+- Potential reflected input issues using harmless test markers.
+- Insecure cookie configuration.
+- CORS misconfiguration.
+- Mixed-content exposure.
+- Missing HTTPS protections.
+- Publicly exposed metadata.
+- Unsafe redirects where identifiable.
+- Common information disclosure.
+
+Use passive checks by default.
+
+Active checks must use harmless payloads, strict request limits, and user authorization.
+
+Do not perform destructive exploitation, data extraction, brute-force attacks, denial-of-service testing, credential attacks, or unauthorized access attempts.
+
+### Module F: DNS Security Analysis
+
+Analyze:
+
+- DNS records.
+- A and AAAA records.
+- MX records.
+- NS records.
+- TXT records.
+- SPF configuration.
+- DMARC configuration.
+- DKIM presence when discoverable.
+- DNSSEC status where verifiable.
+
+Identify common DNS security configuration problems and explain how to fix them.
+
+## 8. AI Security Analysis
+
+Integrate an AI-powered analysis system.
+
+The AI must analyze structured scan findings and generate understandable security explanations.
+
+AI features:
+
+1. Vulnerability explanation.
+2. Risk prioritization.
+3. Remediation recommendations.
+4. Security posture summary.
+5. Executive-level security summary.
+6. Technical remediation guidance.
+7. Vulnerability grouping.
+8. Security improvement suggestions.
+
+Example:
+
+Finding: Missing Content-Security-Policy header.
+
+AI explanation:
+- What the issue means.
+- Why it matters.
+- Potential security impact.
+- Recommended configuration.
+- Implementation guidance for Nginx, Apache, Laravel, and other applicable environments.
+
+Use an LLM API through a configurable provider abstraction. The scanning engine must still work when AI services are unavailable.
+
+AI must never invent vulnerabilities or CVE identifiers. It must base its analysis on verified scan evidence.
+
+## 9. Vulnerability Management
+
+Create a dedicated vulnerability management section.
+
+Each finding should contain:
+
+- Vulnerability title.
+- Unique finding ID.
+- Website.
+- Vulnerability category.
+- Severity.
+- CVE identifier, if applicable.
+- CVSS score, if applicable.
+- Description.
+- Evidence.
+- Affected URL or component.
+- Detection timestamp.
+- Remediation instructions.
+- Reference links.
+- Current status.
+
+Severity levels:
+
+- Critical.
+- High.
+- Medium.
+- Low.
+- Informational.
+
+Finding statuses:
+
+- Open.
+- Under Review.
+- In Progress.
+- Fixed.
+- Accepted Risk.
+- False Positive.
+
+Allow users to filter findings by severity, category, website, and status.
+
+## 10. Security Scoring System
+
+Create a transparent website security scoring system.
+
+Score each website from 0 to 100.
+
+The score should consider:
+- SSL/TLS configuration.
+- HTTP security headers.
+- Website configuration.
+- Dependency vulnerabilities.
+- DNS security.
+- Other verified findings.
+
+Implement weighted scoring based on finding severity and confidence.
+
+Display:
+- Overall security score.
+- Category-specific scores.
+- Previous score.
+- Score changes.
+- Improvement recommendations.
+
+Do not use arbitrary scores. Explain the scoring methodology in the application.
+
+## 11. Scanning Management
+
+Users should be able to:
+
+- Start a scan.
+- Pause a queued scan.
+- Cancel a running scan safely.
+- View scan progress.
+- View individual scanning modules.
+- View scan duration.
+- View scan completion status.
+- Retry failed scans.
+- Schedule recurring scans.
+
+Use Laravel Queues to manage scan requests and communicate with the Python scanning service.
+
+The Python scanner should process scans asynchronously.
+
+Implement:
+- Job status tracking.
+- Retry policies.
+- Timeouts.
+- Error handling.
+- Scan concurrency limits.
+- Request rate limits.
+- Resource limits.
+
+Use real-time progress updates with polling or WebSockets.
+
+## 12. Professional Security Reports
+
+Generate downloadable PDF reports.
+
+Reports should include:
+
+- Sentinel AI branding.
+- Website information.
+- Scan date.
+- Executive summary.
+- Overall security score.
+- Vulnerability statistics.
+- Critical findings.
+- High-risk findings.
+- Medium-risk findings.
+- Low-risk findings.
+- Detailed vulnerability descriptions.
+- Evidence.
+- Remediation steps.
+- Security recommendations.
+- Scan methodology.
+- Limitations and disclaimers.
+
+Also support CSV export of vulnerability findings.
+
+Reports must look professional and be suitable for presenting to clients and management.
+
+## 13. User Interface and Design
+
+Create a premium cybersecurity SaaS interface.
+
+### Design direction
+
+- Professional enterprise SaaS design.
+- Clean and modern layout.
+- Dark navy and neutral backgrounds.
+- Subtle cyan and blue accents.
+- Clear typography.
+- Consistent spacing.
+- Attractive data visualization.
+- Responsive desktop, tablet, and mobile layouts.
+- Smooth but restrained animations.
+
+Do not create a generic AI-generated dashboard.
+
+The design must look like a real commercial cybersecurity product.
+
+### Main Navigation
+
+Sidebar:
+
+1. Overview
+2. My Websites
+3. Start New Scan
+4. Scan History
+5. Vulnerabilities
+6. Security Reports
+7. Scheduled Scans
+8. AI Security Assistant
+9. Notifications
+10. Settings
+
+Administrator navigation:
+
+1. Admin Dashboard
+2. Users
+3. Websites
+4. Scanning Activity
+5. Subscription Plans
+6. Security Modules
+7. System Logs
+8. Platform Settings
+
+### Required Pages
+
+- Landing page.
+- Pricing page.
+- Login page.
+- Registration page.
+- User dashboard.
+- Website management.
+- Website details.
+- New scan page.
+- Live scan progress.
+- Scan results.
+- Vulnerability details.
+- Report history.
+- AI assistant.
+- Notification center.
+- Account settings.
+- Admin dashboard.
+- User management.
+- System monitoring.
+
+## 14. Subscription System
+
+Prepare the application for SaaS monetization.
+
+Create configurable plans:
+
+### Free
+- Limited number of verified websites.
+- Limited monthly scans.
+- Basic security checks.
+- Basic reports.
+
+### Professional
+- More websites.
+- More scans.
+- Complete scanning modules.
+- AI remediation recommendations.
+- PDF reports.
+- Scheduled scanning.
+
+### Business
+- Multiple team members.
+- Advanced analytics.
+- More scanning capacity.
+- Client-ready reports.
+- Priority support.
+
+### Enterprise
+- Custom scan limits.
+- Team management.
+- API access.
+- Custom integrations.
+- Advanced reporting.
+
+Plan limits must be enforced by the backend, not only the frontend.
+
+Keep payment integration modular so providers can be added later.
+
+## 15. Notifications
+
+Implement notifications for:
+
+- Scan completed.
+- Critical vulnerability discovered.
+- New security issue detected.
+- SSL certificate expiring.
+- Vulnerability fixed.
+- Scheduled scan completed.
+
+Support:
+- In-app notifications.
+- Email notifications.
+
+## 16. REST API Architecture
+
+Create well-structured REST APIs.
+
+Example endpoints:
+
+Authentication:
+- POST /api/register
+- POST /api/login
+- POST /api/logout
+- POST /api/forgot-password
+
+Websites:
+- GET /api/websites
+- POST /api/websites
+- GET /api/websites/{id}
+- DELETE /api/websites/{id}
+- POST /api/websites/{id}/verify
+
+Scanning:
+- POST /api/scans
+- GET /api/scans
+- GET /api/scans/{id}
+- POST /api/scans/{id}/cancel
+- GET /api/scans/{id}/progress
+
+Vulnerabilities:
+- GET /api/vulnerabilities
+- GET /api/vulnerabilities/{id}
+- PATCH /api/vulnerabilities/{id}/status
+
+Reports:
+- GET /api/reports
+- POST /api/reports/generate
+- GET /api/reports/{id}/download
+
+AI:
+- POST /api/ai/analyze
+- POST /api/ai/remediation
+
+Admin:
+- GET /api/admin/dashboard
+- GET /api/admin/users
+- GET /api/admin/scans
+
+Implement validation, authorization, API versioning, rate limiting, consistent JSON responses, and API documentation.
+
+## 17. Database Architecture
+
+Create normalized MySQL tables:
+
+- users
+- roles
+- permissions
+- role_user
+- websites
+- website_verifications
+- scans
+- scan_modules
+- scan_findings
+- vulnerabilities
+- vulnerability_references
+- security_scores
+- reports
+- scheduled_scans
+- notifications
+- subscription_plans
+- subscriptions
+- usage_records
+- audit_logs
+- system_settings
+- ai_analysis_records
+
+Include:
+- Primary keys.
+- Foreign keys.
+- Appropriate indexes.
+- Timestamps.
+- Soft deletes where appropriate.
+- Database migrations.
+- Seeders.
+
+Use Laravel Eloquent relationships correctly.
+
+## 18. Critical Security Requirements
+
+The platform itself must be secure.
+
+Implement:
+
+- CSRF protection.
+- XSS protection.
+- SQL injection prevention.
+- Secure authentication.
+- API authorization.
+- Input validation.
+- Rate limiting.
+- Secure file uploads.
+- Audit logging.
+- Secure environment configuration.
+- Secret management.
+- HTTPS enforcement.
+- Secure cookies.
+- CORS restrictions.
+
+### SSRF Protection
+
+Because this application scans websites, implement strict protections against server-side request forgery.
+
+- Block localhost and private IP ranges.
+- Block link-local and reserved IP addresses.
+- Block cloud metadata endpoints.
+- Resolve DNS and validate every resolved IP.
+- Revalidate DNS on redirects and connections.
+- Restrict ports to approved HTTP/HTTPS ports.
+- Prevent DNS rebinding.
+- Limit redirects.
+- Prevent access to internal network services.
+- Enforce network-level outbound restrictions.
+
+Never trust a URL simply because the user entered it.
+
+### Scanner Safety
+
+- Only scan verified and authorized domains.
+- Use safe, non-destructive checks.
+- Apply request and bandwidth limits.
+- Restrict concurrent scans.
+- Set strict execution timeouts.
+- Log scan activity.
+- Never store website passwords or sensitive data.
+- Never expose one customer's findings to another customer.
+
+## 19. Project Structure
+
+Use a clean modular architecture.
+
+Suggested structure:
+
+sentinel-ai/
+  frontend/
+    src/
+      components/
+      pages/
+      layouts/
+      hooks/
+      services/
+      contexts/
+      types/
+      utils/
+
+  backend/
+    app/
+      Http/
+      Models/
+      Services/
+      Jobs/
+      Policies/
+      Notifications/
+    database/
+      migrations/
+      seeders/
+    routes/
+
+  scanner/
+    app/
+      api/
+      core/
+      modules/
+        ssl/
+        headers/
+        configuration/
+        dependencies/
+        dns/
+        vulnerabilities/
+      services/
+      reports/
+      utils/
+    tests/
+
+  documentation/
+    API.md
+    DATABASE.md
+    INSTALLATION.md
+    SECURITY.md
+    DEPLOYMENT.md
+
+  deployment/
+    nginx/
+    supervisor/
+    docker/
+
+## 20. Testing Requirements
+
+Write actual tests.
+
+Frontend:
+- Component testing.
+- Form validation.
+- Authentication flow.
+- Dashboard rendering.
+- API integration.
+
+Laravel:
+- Authentication tests.
+- Authorization tests.
+- Website ownership tests.
+- Scan lifecycle tests.
+- Report generation tests.
+- API validation tests.
+
+Python:
+- SSL scanner tests.
+- Security header tests.
+- DNS scanner tests.
+- Dependency matching tests.
+- SSRF protection tests.
+- Scanner timeout tests.
+- Error handling tests.
+
+Perform integration testing between Laravel and Python.
+
+Use safe test domains and locally controlled test fixtures.
+
+## 21. Deployment Requirements
+
+The project must be deployable to cloud infrastructure.
+
+Prepare:
+- Production frontend build.
+- Laravel production configuration.
+- Python FastAPI service.
+- MySQL database.
+- Redis queue.
+- Nginx reverse proxy.
+- Background worker.
+- Scheduled task runner.
+- SSL/HTTPS configuration.
+- Environment variable examples.
+- Database backup instructions.
+- Logging and monitoring.
+
+Provide clear deployment instructions for Ubuntu VPS and cloud servers.
+
+Do not hardcode API keys, passwords, database credentials, or other secrets.
+
+## 22. Development Instructions
+
+Follow these rules throughout development:
+
+1. First inspect the development environment.
+2. Create the complete project structure.
+3. Set up the database and migrations.
+4. Build backend authentication and authorization.
+5. Implement website registration and verification.
+6. Develop the Python scanning engine independently.
+7. Integrate Python with Laravel.
+8. Build the React frontend.
+9. Implement the AI analysis system.
+10. Implement reporting.
+11. Implement subscription management.
+12. Implement the admin panel.
+13. Write automated tests.
+14. Fix all errors.
+15. Prepare deployment documentation.
+
+Do not generate the entire application as disconnected code snippets.
+
+Create actual working files in the project directory.
+
+Do not leave buttons with placeholder functionality.
+
+Do not use fake scan results or hardcoded dashboard statistics.
+
+Do not skip database integration.
+
+Do not replace backend functionality with frontend simulations.
+
+After each major module:
+- Run tests.
+- Check for errors.
+- Verify API integration.
+- Fix problems before continuing.
+
+If an external API requires a key, implement its integration with environment-based configuration and provide clear setup instructions.
+
+## 23. Final Deliverables
+
+The completed application must contain:
+
+- Fully functional React frontend.
+- Laravel backend.
+- Python security scanning engine.
+- MySQL database.
+- User authentication.
+- Website verification.
+- Modular scanning system.
+- Vulnerability management.
+- AI security analysis.
+- Security scoring.
+- PDF and CSV reports.
+- Admin dashboard.
+- Subscription infrastructure.
+- Notification system.
+- Automated tests.
+- API documentation.
+- Installation guide.
+- Production deployment guide.
+
+## FINAL EXPECTATION
+
+Build Sentinel AI as a real, scalable, professional cybersecurity SaaS platform.
+
+Prioritize accuracy, security, maintainability, usability, and performance.
+
+The scanner must report verified findings rather than fabricated vulnerabilities. Every finding should have evidence, confidence, severity, and remediation guidance.
+
+Start by creating the project structure and a detailed implementation roadmap. Then implement the application module by module until the entire system works end to end.
