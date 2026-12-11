@@ -91,10 +91,10 @@ See [documentation/INSTALLATION.md](documentation/INSTALLATION.md) for prerequis
 ## Tests
 
 ```bash
-# Laravel: 51 feature tests, 240 assertions
+# Laravel: 53 feature tests, 247 assertions
 cd backend && php artisan test --compact
 
-# Scanner: 47 tests
+# Scanner: 49 tests
 cd scanner && .venv\Scripts\python -m pytest -q
 
 # Frontend: 19 tests

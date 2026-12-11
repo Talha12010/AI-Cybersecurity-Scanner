@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Scan;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\SystemSetting;
@@ -117,6 +118,31 @@ class SubscriptionService
         }
 
         return ['allowed' => true, 'message' => '', 'limit' => $limit, 'used' => $used];
+    }
+
+    /**
+     * @return array{allowed:bool, message:string, limit:int, used:int}
+     */
+    public function canRunConcurrentScan(User $user): array
+    {
+        if ($user->isSuperAdmin()) {
+            return ['allowed' => true, 'message' => '', 'limit' => PHP_INT_MAX, 'used' => 0];
+        }
+
+        $plan = $this->plan($user);
+        $limit = max(1, $plan->limit('max_concurrent_scans', 1));
+        $used = Scan::where('user_id', $user->id)
+            ->whereIn('status', ['queued', 'paused', 'running'])
+            ->count();
+
+        return [
+            'allowed' => $used < $limit,
+            'message' => $used < $limit
+                ? ''
+                : "Your {$plan->name} plan allows {$limit} concurrent scan(s). Wait for an active scan to finish or upgrade your plan.",
+            'limit' => $limit,
+            'used' => $used,
+        ];
     }
 
     /**

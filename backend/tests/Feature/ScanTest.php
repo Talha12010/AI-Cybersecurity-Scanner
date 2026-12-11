@@ -322,6 +322,32 @@ class ScanTest extends TestCase
             ->assertJsonPath('data.modules.0.score', 91.5);
     }
 
+    public function test_plan_concurrent_scan_limit_is_enforced(): void
+    {
+        Queue::fake();
+
+        $user = User::factory()->customer()->create();
+        $plan = SubscriptionPlan::where('slug', 'professional')->firstOrFail();
+        app(SubscriptionService::class)->subscribe($user, $plan);
+
+        $first = Website::factory()->create(['user_id' => $user->id]);
+        $second = Website::factory()->create(['user_id' => $user->id]);
+        $third = Website::factory()->create(['user_id' => $user->id]);
+
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/v1/scans', ['website_id' => $first->id, 'modules' => ['headers']])
+            ->assertStatus(202);
+        $this->postJson('/api/v1/scans', ['website_id' => $second->id, 'modules' => ['headers']])
+            ->assertStatus(202);
+
+        $this->postJson('/api/v1/scans', ['website_id' => $third->id, 'modules' => ['headers']])
+            ->assertStatus(422)
+            ->assertJsonPath('error.code', 'validation_failed');
+
+        Queue::assertPushed(RunScanJob::class, 2);
+    }
+
     public function test_pdf_report_is_generated_for_professional_plan(): void
     {
         Storage::fake('local');

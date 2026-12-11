@@ -1,10 +1,11 @@
+import asyncio
 import ipaddress
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.api.jobs import JobState
-from app.core.models import Finding, ScanOptions, ScanRequest
+from app.core.models import Finding, ModuleStatus, ScanOptions, ScanRequest
 from app.core.ssrf import ResolvedTarget
 from app.main import app
 from app.modules.base import BaseModule
@@ -50,6 +51,72 @@ async def test_orchestrator_aggregates_and_scores(monkeypatch):
     assert result.grade == "B"
     assert len(result.findings) == 1
     assert result.severity_counts["high"] == 1
+
+
+class SlowModule(BaseModule):
+    id = "slow"
+    name = "Slow Module"
+    category = "headers"
+
+    async def run(self, context):
+        await asyncio.sleep(5)
+        return []
+
+
+class BrokenModule(BaseModule):
+    id = "broken"
+    name = "Broken Module"
+    category = "headers"
+
+    async def run(self, context):
+        raise RuntimeError("module exploded")
+
+
+def _public_resolver(monkeypatch):
+    async def fake_resolve(url, allowed_ports=None, resolver=None):
+        return ResolvedTarget(url=url, scheme="https", hostname="example.com", port=443, ips=[ipaddress.ip_address("93.184.216.34")])
+
+    monkeypatch.setattr(scanner_module, "resolve_and_validate", fake_resolve)
+
+
+async def test_module_timeout_is_recorded(monkeypatch):
+    _public_resolver(monkeypatch)
+    monkeypatch.setattr(scanner_module, "MODULES", {"slow": SlowModule()})
+    monkeypatch.setattr(scanner_module, "MODULE_ORDER", ["slow"])
+    monkeypatch.setattr(scanner_module, "PER_MODULE_TIMEOUT", 0.05)
+
+    service = ScannerService()
+    request = ScanRequest(
+        scan_id="scan-timeout",
+        url="https://example.com/",
+        authorization_confirmed=True,
+        options=ScanOptions(modules=["slow"]),
+    )
+    result = await service.run(request)
+
+    assert result.status == "completed"
+    assert result.modules[0].status == ModuleStatus.failed
+    assert "timed out" in (result.modules[0].error or "")
+    assert result.overall_score == 0.0
+
+
+async def test_failing_module_does_not_fail_scan(monkeypatch):
+    _public_resolver(monkeypatch)
+    monkeypatch.setattr(scanner_module, "MODULES", {"broken": BrokenModule()})
+    monkeypatch.setattr(scanner_module, "MODULE_ORDER", ["broken"])
+
+    service = ScannerService()
+    request = ScanRequest(
+        scan_id="scan-broken",
+        url="https://example.com/",
+        authorization_confirmed=True,
+        options=ScanOptions(modules=["broken"]),
+    )
+    result = await service.run(request)
+
+    assert result.status == "completed"
+    assert result.modules[0].status == ModuleStatus.failed
+    assert "RuntimeError" in (result.modules[0].error or "")
 
 
 async def test_orchestrator_requires_authorization():

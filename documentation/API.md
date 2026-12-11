@@ -231,7 +231,7 @@ All website routes require a verified email. Access is limited to the owner, act
 | DELETE | `/websites/{id}` | Soft-delete website |
 | GET | `/websites/{id}/verification` | Verification instructions and attempt history |
 | POST | `/websites/{id}/verify` | Verify ownership; body `{ "method": "dns" }` |
-| GET | `/websites/{id}/analytics` | Score history, category counts, open vulnerabilities |
+| GET | `/websites/{id}/analytics` | Score history, category counts, open vulnerabilities (Business plan and above) |
 
 Create payload:
 

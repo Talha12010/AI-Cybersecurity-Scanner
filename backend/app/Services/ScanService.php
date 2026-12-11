@@ -57,6 +57,11 @@ class ScanService
             ]);
         }
 
+        $concurrency = $this->subscriptions->canRunConcurrentScan($user);
+        if (! $concurrency['allowed']) {
+            throw ValidationException::withMessages(['scan' => $concurrency['message']]);
+        }
+
         $limit = $this->subscriptions->canRunScan($user);
         if (! $limit['allowed']) {
             throw ValidationException::withMessages(['scan' => $limit['message']]);

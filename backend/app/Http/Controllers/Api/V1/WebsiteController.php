@@ -182,9 +182,13 @@ class WebsiteController extends Controller
         ], $result['message'], $result['verified'] ? 200 : 422);
     }
 
-    public function analytics(Request $request, Website $website): JsonResponse
+    public function analytics(Request $request, Website $website, SubscriptionService $subscriptions): JsonResponse
     {
         $this->authorize('view', $website);
+
+        if (! $subscriptions->canUseAdvancedAnalytics($request->user())) {
+            return $this->error('Advanced analytics are available on the Business plan and above.', 403, 'plan_required');
+        }
 
         $scans = Scan::query()
             ->where('website_id', $website->id)

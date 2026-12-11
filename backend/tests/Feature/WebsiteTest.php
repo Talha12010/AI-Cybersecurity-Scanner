@@ -83,6 +83,17 @@ class WebsiteTest extends TestCase
         $this->getJson("/api/v1/websites/{$foreign->id}")->assertForbidden();
     }
 
+    public function test_advanced_analytics_requires_business_plan(): void
+    {
+        $user = User::factory()->customer()->create();
+        $website = Website::factory()->create(['user_id' => $user->id]);
+        Sanctum::actingAs($user);
+
+        $this->getJson("/api/v1/websites/{$website->id}/analytics")
+            ->assertStatus(403)
+            ->assertJsonPath('error.code', 'plan_required');
+    }
+
     public function test_customer_can_update_and_delete_own_website(): void
     {
         $user = User::factory()->customer()->create();
