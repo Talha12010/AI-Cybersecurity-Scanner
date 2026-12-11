@@ -48,7 +48,7 @@ class ScanService
         }
 
         $hasActiveScan = $website->scans()
-            ->whereIn('status', ['queued', 'running'])
+            ->whereIn('status', ['queued', 'paused', 'running'])
             ->exists();
 
         if ($hasActiveScan) {
@@ -86,6 +86,38 @@ class ScanService
         ], $user);
 
         return $scan;
+    }
+
+    public function pause(Scan $scan): Scan
+    {
+        if ($scan->status !== 'queued') {
+            throw ValidationException::withMessages([
+                'scan' => 'Only queued scans can be paused.',
+            ]);
+        }
+
+        $scan->forceFill(['status' => 'paused'])->save();
+
+        AuditLogger::record('scan.paused', $scan, 'Queued security scan paused', [], $scan->user);
+
+        return $scan->fresh();
+    }
+
+    public function resume(Scan $scan): Scan
+    {
+        if ($scan->status !== 'paused') {
+            throw ValidationException::withMessages([
+                'scan' => 'Only paused scans can be resumed.',
+            ]);
+        }
+
+        $scan->forceFill(['status' => 'queued'])->save();
+
+        RunScanJob::dispatch($scan);
+
+        AuditLogger::record('scan.resumed', $scan, 'Security scan resumed', [], $scan->user);
+
+        return $scan->fresh();
     }
 
     public function cancel(Scan $scan): Scan

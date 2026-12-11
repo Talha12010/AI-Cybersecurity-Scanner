@@ -59,7 +59,7 @@ class ScanController extends Controller
     {
         $this->authorize('view', $scan);
 
-        $scan->load(['website', 'modules', 'reports']);
+        $scan->load(['website', 'scanModules', 'reports']);
         $scan->load(['findings' => fn ($query) => $query
             ->orderByRaw("CASE severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END")
             ->orderBy('id')]);
@@ -82,6 +82,20 @@ class ScanController extends Controller
             'started_at' => $scan->started_at,
             'finished_at' => $scan->finished_at,
         ]);
+    }
+
+    public function pause(Request $request, Scan $scan, ScanService $scans): JsonResponse
+    {
+        $this->authorize('cancel', $scan);
+
+        return $this->success(new ScanResource($scans->pause($scan)), 'Scan paused.');
+    }
+
+    public function resume(Request $request, Scan $scan, ScanService $scans): JsonResponse
+    {
+        $this->authorize('cancel', $scan);
+
+        return $this->success(new ScanResource($scans->resume($scan)), 'Scan resumed.');
     }
 
     public function cancel(Request $request, Scan $scan, ScanService $scans): JsonResponse

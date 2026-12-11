@@ -26,15 +26,17 @@ Python FastAPI scanner  ──────►  Target website (TLS, headers, DNS
 ## Features
 
 - Email/password authentication with email verification, optional TOTP two-factor authentication, recovery codes, and password reset.
+- Public marketing landing page and live, plan-driven pricing page.
 - Multi-tenant websites with DNS, HTTP file, and meta-tag ownership verification.
+- Asynchronous scans with live progress polling, plus pause/resume for queued scans and cancel/retry controls.
 - Six scanning modules: TLS/SSL, security headers, configuration, dependencies, web vulnerabilities, and DNS/email security.
 - Transparent 0–100 scoring with A–F grades, category weights, and severity deductions.
-- Deduplicated vulnerability lifecycle (open, under review, in progress, fixed, accepted risk, false positive).
-- AI scan summaries and remediation plans using an OpenAI-compatible provider, with a deterministic rule-based fallback.
+- Deduplicated vulnerability lifecycle (open, under review, in progress, fixed, accepted risk, false positive), including manual findings added by assigned security analysts.
+- AI security assistant and remediation plans using an OpenAI-compatible provider, with a deterministic rule-based fallback.
 - PDF and CSV reports, downloadable through authenticated endpoints.
 - Subscription plans, usage limits, module gating, team members, and scheduled scans.
 - In-app/email notifications for scan completion, critical findings, SSL expiry, fixes, and team changes.
-- Admin dashboard, user management, platform settings, and audit logs.
+- Admin dashboard with user management, all-website and scanning-activity oversight, plan and quota editing, global module toggles, platform settings, and audit logs.
 
 ## Repository layout
 
@@ -89,13 +91,13 @@ See [documentation/INSTALLATION.md](documentation/INSTALLATION.md) for prerequis
 ## Tests
 
 ```bash
-# Laravel: 35 feature tests, 144 assertions
+# Laravel: 51 feature tests, 240 assertions
 cd backend && php artisan test --compact
 
 # Scanner: 47 tests
 cd scanner && .venv\Scripts\python -m pytest -q
 
-# Frontend: 15 tests
+# Frontend: 19 tests
 cd frontend && npm test
 ```
 

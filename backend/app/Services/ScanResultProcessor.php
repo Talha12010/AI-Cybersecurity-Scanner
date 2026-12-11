@@ -59,7 +59,7 @@ class ScanResultProcessor
             $previousScore = $website->current_score;
 
             $scan->findings()->delete();
-            $scan->modules()->delete();
+            $scan->scanModules()->delete();
 
             $moduleModels = [];
             foreach ($modules as $module) {

@@ -4,6 +4,7 @@ import {
   Bot,
   Download,
   FileText,
+  Pause,
   Play,
   RefreshCw,
   ShieldCheck,
@@ -46,6 +47,7 @@ export function ScanDetailPage() {
   const [aiLoading, setAiLoading] = useState(false)
   const [reportLoading, setReportLoading] = useState<'pdf' | 'csv' | null>(null)
   const [selectedFinding, setSelectedFinding] = useState<Finding | null>(null)
+  const [methodologyOpen, setMethodologyOpen] = useState(false)
 
   const load = useCallback(
     async (silent = false) => {
@@ -94,6 +96,32 @@ export function ScanDetailPage() {
       await load(true)
     } catch (error) {
       toast.error(apiErrorMessage(error, 'Unable to cancel the scan.'))
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  async function pauseScan() {
+    setActionLoading(true)
+    try {
+      await scanApi.pause(scanId)
+      toast.success('Scan paused.')
+      await load(true)
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Unable to pause the scan.'))
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
+  async function resumeScan() {
+    setActionLoading(true)
+    try {
+      await scanApi.resume(scanId)
+      toast.success('Scan resumed.')
+      await load(true)
+    } catch (error) {
+      toast.error(apiErrorMessage(error, 'Unable to resume the scan.'))
     } finally {
       setActionLoading(false)
     }
@@ -187,15 +215,26 @@ export function ScanDetailPage() {
         }
         actions={
           <>
+            {scan.status === 'queued' ? (
+              <Button variant="outline" onClick={() => void pauseScan()} loading={actionLoading}>
+                <Pause className="h-4 w-4" /> Pause scan
+              </Button>
+            ) : null}
+            {scan.status === 'paused' ? (
+              <Button variant="outline" onClick={() => void resumeScan()} loading={actionLoading}>
+                <Play className="h-4 w-4" /> Resume scan
+              </Button>
+            ) : null}
             {isRunning ? (
               <Button variant="outline" onClick={() => void cancelScan()} loading={actionLoading}>
                 <Square className="h-4 w-4" /> Cancel scan
               </Button>
-            ) : (
+            ) : null}
+            {scan.status === 'completed' || scan.status === 'failed' || scan.status === 'cancelled' ? (
               <Button variant="outline" onClick={() => void retryScan()} loading={actionLoading}>
                 <RefreshCw className="h-4 w-4" /> Retry
               </Button>
-            )}
+            ) : null}
             <Button variant="outline" onClick={() => void generateReport('csv')} loading={reportLoading === 'csv'}>
               <Download className="h-4 w-4" /> CSV
             </Button>
@@ -261,6 +300,13 @@ export function ScanDetailPage() {
                   </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setMethodologyOpen(true)}
+                className="text-xs font-semibold text-brand-600 hover:underline"
+              >
+                How is this score calculated?
+              </button>
             </div>
           </CardContent>
         </Card>
@@ -518,6 +564,36 @@ export function ScanDetailPage() {
               </div>
             </>
           ) : null}
+        </DialogContent>
+      </Dialog>
+
+
+      <Dialog open={methodologyOpen} onOpenChange={setMethodologyOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>How scoring works</DialogTitle>
+            <DialogDescription>
+              Deterministic, evidence-based scoring. AI never invents findings or scores.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-sm text-slate-700">
+            <p>
+              Each category starts at <strong>100</strong>. Verified findings deduct points by severity,
+              scaled by confidence (0&ndash;1): critical 40, high 20, medium 8, low 3, info 0.
+            </p>
+            <p>Only completed modules contribute. The overall score is the weighted average of completed categories:</p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>TLS / SSL &mdash; 20%</li>
+              <li>HTTP security headers &mdash; 20%</li>
+              <li>Server configuration &mdash; 20%</li>
+              <li>Dependencies &amp; software &mdash; 20%</li>
+              <li>Web vulnerabilities &mdash; 10%</li>
+              <li>DNS &amp; email security &mdash; 10%</li>
+            </ul>
+            <p className="text-xs text-slate-500">
+              Grades: A &ge; 90 &middot; B &ge; 80 &middot; C &ge; 70 &middot; D &ge; 60 &middot; E &ge; 50 &middot; F below 50.
+            </p>
+          </div>
         </DialogContent>
       </Dialog>
 

@@ -22,7 +22,7 @@ export function LoginPage() {
   const [challengeToken, setChallengeToken] = useState<string | null>(null)
   const [code, setCode] = useState('')
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/'
+  const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
 
   useEffect(() => {
     const params = new URLSearchParams(location.search)

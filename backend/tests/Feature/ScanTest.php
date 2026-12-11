@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Jobs\RunScanJob;
 use App\Models\Scan;
 use App\Models\ScanFinding;
+use App\Models\ScanModule;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
 use App\Models\Website;
@@ -225,6 +226,100 @@ class ScanTest extends TestCase
         $this->postJson("/api/v1/scans/{$scan->id}/reports", ['format' => 'pdf'])
             ->assertForbidden()
             ->assertJsonPath('error.code', 'plan_required');
+    }
+
+    public function test_customer_can_pause_and_resume_a_queued_scan(): void
+    {
+        Queue::fake();
+
+        $user = User::factory()->customer()->create();
+        $website = Website::factory()->create(['user_id' => $user->id]);
+        $scan = Scan::factory()->create([
+            'user_id' => $user->id,
+            'website_id' => $website->id,
+            'status' => 'queued',
+            'progress' => 0,
+            'started_at' => null,
+            'finished_at' => null,
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->postJson("/api/v1/scans/{$scan->id}/pause")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'paused');
+
+        $this->assertDatabaseHas('scans', ['id' => $scan->id, 'status' => 'paused']);
+
+        $this->postJson("/api/v1/scans/{$scan->id}/resume")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'queued');
+
+        Queue::assertPushed(RunScanJob::class, fn (RunScanJob $job) => $job->scan->id === $scan->id);
+    }
+
+    public function test_completed_scan_cannot_be_paused(): void
+    {
+        $user = User::factory()->customer()->create();
+        $website = Website::factory()->create(['user_id' => $user->id]);
+        $scan = Scan::factory()->create([
+            'user_id' => $user->id,
+            'website_id' => $website->id,
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->postJson("/api/v1/scans/{$scan->id}/pause")
+            ->assertStatus(422)
+            ->assertJsonPath('error.code', 'validation_failed')
+            ->assertJsonPath('error.details.scan.0', 'Only queued scans can be paused.');
+    }
+
+    public function test_paused_scan_blocks_new_scans_for_the_same_website(): void
+    {
+        Queue::fake();
+
+        $user = User::factory()->customer()->create();
+        $website = Website::factory()->create(['user_id' => $user->id]);
+        Scan::factory()->create([
+            'user_id' => $user->id,
+            'website_id' => $website->id,
+            'status' => 'paused',
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/v1/scans', [
+            'website_id' => $website->id,
+            'modules' => ['headers'],
+        ])->assertStatus(422)
+            ->assertJsonPath('error.code', 'validation_failed')
+            ->assertJsonStructure(['error' => ['details' => ['website']]]);
+    }
+
+    public function test_scan_detail_exposes_module_results(): void
+    {
+        $user = User::factory()->customer()->create();
+        $website = Website::factory()->create(['user_id' => $user->id]);
+        $scan = Scan::factory()->create([
+            'user_id' => $user->id,
+            'website_id' => $website->id,
+            'modules' => ['ssl', 'headers'],
+        ]);
+
+        ScanModule::create([
+            'scan_id' => $scan->id,
+            'module' => 'ssl',
+            'name' => 'TLS / SSL',
+            'category' => 'transport',
+            'status' => 'completed',
+            'score' => 91.5,
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson("/api/v1/scans/{$scan->id}")
+            ->assertOk()
+            ->assertJsonPath('data.modules.0.module', 'ssl')
+            ->assertJsonPath('data.modules.0.status', 'completed')
+            ->assertJsonPath('data.modules.0.score', 91.5);
     }
 
     public function test_pdf_report_is_generated_for_professional_plan(): void

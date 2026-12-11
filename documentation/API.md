@@ -254,6 +254,8 @@ Verification methods: `dns`, `http_file`, `meta_tag`. The response contains the 
 | POST | `/scans` | Queue a scan; body `{ "website_id": 1, "modules": ["ssl","headers"] }` |
 | GET | `/scans/{id}` | Full scan detail: modules, findings, reports, category scores |
 | GET | `/scans/{id}/status` | Lightweight status/progress for polling |
+| POST | `/scans/{id}/pause` | Pause a queued scan before it starts |
+| POST | `/scans/{id}/resume` | Resume a paused scan and re-queue it |
 | POST | `/scans/{id}/cancel` | Cancel a queued/running scan |
 | POST | `/scans/{id}/retry` | Queue a new scan based on a previous one |
 | GET | `/scans/{id}/findings` | Paginated findings (`severity`, `module`) |
@@ -265,10 +267,13 @@ Scans require a verified website, an authorized account, available plan quota, a
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/vulnerabilities` | List (`severity`, `status`, `website_id`, `search`, pagination) |
+| POST | `/websites/{id}/vulnerabilities` | Add a manual finding (super admin or assigned security analyst) |
 | GET | `/vulnerabilities/{id}` | Detail |
 | PATCH | `/vulnerabilities/{id}` | Update `status`, `notes`, `assigned_to` |
 
 Status values: `open`, `under_review`, `in_progress`, `fixed`, `accepted_risk`, `false_positive`.
+
+Manual findings accept `title`, `category` (`transport`, `headers`, `configuration`, `dependencies`, `web`, `dns`, `other`), `severity`, `description`, and optional `impact`, `affected_url`, `remediation`, `references[]`, `cve_id`, `cvss_score`, `assigned_to`, and `notes`.
 
 ## AI analysis
 
@@ -350,9 +355,19 @@ Roles: `admin`, `member`, `viewer`. Seat limits come from the owner's plan.
 | GET | `/admin/users/{id}` | User detail |
 | PATCH | `/admin/users/{id}` | Update name/email/status/role/password |
 | DELETE | `/admin/users/{id}` | Delete user |
+| GET | `/admin/websites` | All websites (`search`, `verification=verified\|pending`, `status`) |
+| GET | `/admin/websites/{id}` | Website detail with owner and counts |
+| GET | `/admin/scans` | Scanning activity (`status`, `website_id`, `user_id`, `triggered_by`, `search`) |
+| GET | `/admin/scans/{id}` | Full scan detail and findings |
+| GET | `/admin/plans` | Subscription plans with subscriber counts |
+| PUT | `/admin/plans/{id}` | Update price, limits, modules, features and visibility |
+| GET | `/admin/modules` | Scanning module registry and global enablement |
+| PUT | `/admin/modules` | Toggle modules; body `{ "modules": { "dns": false } }` |
 | GET | `/admin/settings` | All system settings |
 | PUT | `/admin/settings` | Update settings; body `{ "settings": { "key": value } }` |
 | GET | `/admin/audit-logs` | Audit log (`action`, `user_id`, `from`, `to`) |
+
+Plan updates accept partial payloads. Limit values of `-1` mean unlimited. `limits.modules` must only contain known module keys; `features` only known feature keys. Unknown keys return `422 invalid_limits` / `invalid_features`. Disabling a module globally removes it from every plan at scan creation time.
 
 Safety rules: administrators cannot suspend/demote/delete themselves in a way that removes the last super admin.
 

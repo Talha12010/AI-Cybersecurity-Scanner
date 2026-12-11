@@ -189,6 +189,28 @@
         <p class="muted">No findings were recorded for this scan.</p>
     @endforelse
 
+    <h2>Scan Methodology</h2>
+    <p class="muted" style="line-height: 1.6;">
+        Sentinel AI performs non-intrusive, evidence-based checks across {{ count($scoringWeights) }} categories. Each category starts at
+        100 points, and severity deductions are applied per verified finding, scaled by confidence:
+        @foreach ($severityPoints as $severity => $points)
+            {{ $severity }} &minus;{{ number_format($points, 0) }}{{ ! $loop->last ? ',' : '.' }}
+        @endforeach
+        Completed categories are combined into the overall score using fixed weights:
+        @foreach ($scoringWeights as $key => $weight)
+            {{ $scoringLabels[$key] ?? $key }} {{ (int) round($weight * 100) }}%{{ ! $loop->last ? ',' : '.' }}
+        @endforeach
+        Grades map to A (&ge;90), B (&ge;80), C (&ge;70), D (&ge;60), E (&ge;50), and F (&lt;50).
+    </p>
+
+    <h2>Limitations &amp; Disclaimer</h2>
+    <p class="muted" style="line-height: 1.6;">
+        This assessment covers only the checks performed during the scan window and does not replace a manual penetration test.
+        Authenticated areas, business logic, client-side behavior, and third-party integrations may not be fully evaluated.
+        Results are a point-in-time snapshot and may change after configuration, dependency, or infrastructure updates.
+        Only scan systems you are authorized to test. Sentinel AI accepts no liability for actions taken based on this report.
+    </p>
+
     <div class="footer">
         Sentinel AI &middot; Automated security assessment &middot; Report generated {{ $generatedAt->toIso8601String() }}<br>
         This report reflects the state of the target at the time of scanning. Re-scan regularly to detect new risks.

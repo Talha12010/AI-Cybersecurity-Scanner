@@ -154,7 +154,7 @@ REDIS_PORT=6379
 
 SCANNER_URL=http://127.0.0.1:8100
 SCANNER_API_KEY=REPLACE_WITH_LONG_RANDOM_VALUE
-SCANNER_CALLBACK_URL=https://api.sentinel.example.com/api/internal/scanner/callback
+SCANNER_CALLBACK_URL=https://api.sentinel.example.com/api/v1/internal/scanner/callback
 SCANNER_CALLBACK_TOKEN=REPLACE_WITH_LONG_RANDOM_VALUE
 SCANNER_TIMEOUT=30
 

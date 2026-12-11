@@ -1,5 +1,7 @@
 import { api, unwrap } from './client'
 import type {
+  AdminPlan,
+  AdminScan,
   AdminStats,
   AiAnalysis,
   ApiEnvelope,
@@ -13,6 +15,8 @@ import type {
   Report,
   Scan,
   ScanDetail,
+  Severity,
+  ScannerModule,
   ScheduledScan,
   SubscriptionPlan,
   SubscriptionSummary,
@@ -158,6 +162,12 @@ export const scanApi = {
   async cancel(id: number): Promise<Scan> {
     return unwrap(await api.post<ApiEnvelope<Scan>>(`/scans/${id}/cancel`))
   },
+  async pause(id: number): Promise<Scan> {
+    return unwrap(await api.post<ApiEnvelope<Scan>>(`/scans/${id}/pause`))
+  },
+  async resume(id: number): Promise<Scan> {
+    return unwrap(await api.post<ApiEnvelope<Scan>>(`/scans/${id}/resume`))
+  },
   async retry(id: number): Promise<Scan> {
     return unwrap(await api.post<ApiEnvelope<Scan>>(`/scans/${id}/retry`))
   },
@@ -178,6 +188,26 @@ export const vulnerabilityApi = {
   },
   async get(id: number): Promise<Vulnerability> {
     return unwrap(await api.get<ApiEnvelope<Vulnerability>>(`/vulnerabilities/${id}`))
+  },
+  async create(
+    websiteId: number,
+    payload: {
+      title: string
+      category: string
+      severity: Severity
+      description: string
+      impact?: string
+      affected_url?: string
+      remediation?: string
+      references?: string[]
+      cve_id?: string
+      cvss_score?: number
+      notes?: string
+    },
+  ): Promise<Vulnerability> {
+    return unwrap(
+      await api.post<ApiEnvelope<Vulnerability>>(`/websites/${websiteId}/vulnerabilities`, payload),
+    )
   },
   async update(
     id: number,
@@ -324,6 +354,37 @@ export const adminApi = {
   },
   async auditLogs(params?: Query): Promise<Paginated<AuditLog>> {
     return unwrap(await api.get<ApiEnvelope<Paginated<AuditLog>>>('/admin/audit-logs', { params }))
+  },
+  async websites(params?: Query): Promise<Paginated<Website>> {
+    return unwrap(await api.get<ApiEnvelope<Paginated<Website>>>('/admin/websites', { params }))
+  },
+  async scans(params?: Query): Promise<Paginated<AdminScan>> {
+    return unwrap(await api.get<ApiEnvelope<Paginated<AdminScan>>>('/admin/scans', { params }))
+  },
+  async plans(): Promise<AdminPlan[]> {
+    return unwrap(await api.get<ApiEnvelope<AdminPlan[]>>('/admin/plans'))
+  },
+  async updatePlan(
+    id: number,
+    payload: {
+      name?: string
+      description?: string | null
+      price_monthly?: number
+      price_yearly?: number | null
+      limits?: Record<string, number | string[]>
+      features?: Record<string, boolean>
+      is_active?: boolean
+      is_public?: boolean
+      sort_order?: number
+    },
+  ): Promise<AdminPlan> {
+    return unwrap(await api.put<ApiEnvelope<AdminPlan>>(`/admin/plans/${id}`, payload))
+  },
+  async modules(): Promise<ScannerModule[]> {
+    return unwrap(await api.get<ApiEnvelope<ScannerModule[]>>('/admin/modules'))
+  },
+  async updateModules(modules: Record<string, boolean>): Promise<ScannerModule[]> {
+    return unwrap(await api.put<ApiEnvelope<ScannerModule[]>>('/admin/modules', { modules }))
   },
 }
 

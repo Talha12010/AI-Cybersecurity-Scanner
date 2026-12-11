@@ -35,7 +35,7 @@ export function RegisterPage() {
     try {
       await register({ ...form, accept_terms: acceptTerms })
       toast.success('Account created. Check your email to verify your address.')
-      navigate('/')
+      navigate('/dashboard')
     } catch (caught) {
       setError(apiErrorMessage(caught, 'Unable to create your account.'))
     } finally {

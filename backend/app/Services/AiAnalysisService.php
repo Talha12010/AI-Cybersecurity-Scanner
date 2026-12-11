@@ -26,7 +26,7 @@ class AiAnalysisService
 
     public function analyzeScan(Scan $scan, User $user, string $type = self::TYPE_SCAN_SUMMARY): AiAnalysisRecord
     {
-        $scan->loadMissing('website', 'findings', 'modules');
+        $scan->loadMissing('website', 'findings', 'scanModules');
         $knownCves = $scan->findings
             ->pluck('cve_id')
             ->filter()
@@ -204,7 +204,7 @@ class AiAnalysisService
             'severity_counts' => $scan->severity_counts,
             'categories' => $scan->category_scores,
             'findings' => $findings,
-            'modules' => $scan->modules->map(fn ($module) => [
+            'modules' => $scan->scanModules->map(fn ($module) => [
                 'name' => $module->name,
                 'category' => $module->category,
                 'status' => $module->status,

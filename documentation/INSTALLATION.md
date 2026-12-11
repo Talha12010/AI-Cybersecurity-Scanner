@@ -75,7 +75,7 @@ FRONTEND_URL=http://localhost:5173
 
 SCANNER_URL=http://127.0.0.1:8100
 SCANNER_API_KEY=dev-scanner-key-change-me
-SCANNER_CALLBACK_URL=http://127.0.0.1:8000/api/internal/scanner/callback
+SCANNER_CALLBACK_URL=http://127.0.0.1:8000/api/v1/internal/scanner/callback
 SCANNER_CALLBACK_TOKEN=dev-callback-token-change-me
 SCANNER_TIMEOUT=30
 

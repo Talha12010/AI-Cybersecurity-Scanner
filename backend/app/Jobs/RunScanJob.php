@@ -28,7 +28,7 @@ class RunScanJob implements ShouldQueue
     public function handle(ScannerClient $client, ScanResultProcessor $processor): void
     {
         $scan = $this->scan->fresh();
-        if (! $scan || $scan->isTerminal()) {
+        if (! $scan || $scan->status !== 'queued') {
             return;
         }
 
@@ -59,7 +59,7 @@ class RunScanJob implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         $scan = Scan::find($this->scan->id);
-        if ($scan && ! $scan->isTerminal()) {
+        if ($scan && in_array($scan->status, ['queued', 'running'], true)) {
             app(ScanResultProcessor::class)->handleFailed($scan, 'The scan could not be started after multiple attempts.');
         }
     }

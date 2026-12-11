@@ -31,7 +31,7 @@ class ScanDetailResource extends JsonResource
             'duration_ms' => $this->duration_ms,
             'error' => $this->error,
             'meta' => $this->meta ?? [],
-            'modules' => ScanModuleResource::collection($this->whenLoaded('modules')),
+            'modules' => ScanModuleResource::collection($this->whenLoaded('scanModules')),
             'findings' => FindingResource::collection($this->whenLoaded('findings')),
             'reports' => ReportResource::collection($this->whenLoaded('reports')),
             'created_at' => $this->created_at,

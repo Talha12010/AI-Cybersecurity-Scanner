@@ -26,7 +26,7 @@ class ReportService
 
     private function generate(Scan $scan, User $user, string $type): Report
     {
-        $scan->loadMissing('website', 'findings', 'modules');
+        $scan->loadMissing('website', 'findings', 'scanModules');
 
         $report = Report::create([
             'user_id' => $user->id,
@@ -99,6 +99,9 @@ class ReportService
             'categories' => $scan->category_scores ?? [],
             'counts' => $scan->severity_counts ?? [],
             'aiAnalysis' => $aiAnalysis,
+            'scoringWeights' => SecurityScoringService::WEIGHTS,
+            'scoringLabels' => SecurityScoringService::LABELS,
+            'severityPoints' => SecurityScoringService::SEVERITY_POINTS,
             'generatedAt' => now(),
         ])->setPaper('a4')->output();
     }
@@ -120,7 +123,7 @@ class ReportService
             'Confidence',
             'Description',
             'Remediation',
-        ]);
+        ], escape: '\\');
 
         foreach ($scan->findings as $finding) {
             fputcsv($handle, [
@@ -133,7 +136,7 @@ class ReportService
                 $finding->confidence,
                 $finding->description,
                 $finding->remediation,
-            ]);
+            ], escape: '\\');
         }
 
         rewind($handle);

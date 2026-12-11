@@ -38,7 +38,7 @@ return [
     'scanner' => [
         'url' => rtrim(env('SCANNER_URL', 'http://127.0.0.1:8100'), '/'),
         'api_key' => env('SCANNER_API_KEY', ''),
-        'callback_url' => env('SCANNER_CALLBACK_URL', env('APP_URL').'/api/internal/scanner/callback'),
+        'callback_url' => env('SCANNER_CALLBACK_URL', env('APP_URL').'/api/v1/internal/scanner/callback'),
         'callback_token' => env('SCANNER_CALLBACK_TOKEN', ''),
         'timeout' => (int) env('SCANNER_TIMEOUT', 30),
     ],

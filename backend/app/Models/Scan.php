@@ -60,7 +60,7 @@ class Scan extends Model
         return $this->belongsTo(Website::class);
     }
 
-    public function modules(): HasMany
+    public function scanModules(): HasMany
     {
         return $this->hasMany(ScanModule::class);
     }

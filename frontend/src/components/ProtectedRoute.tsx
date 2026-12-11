@@ -17,7 +17,7 @@ export function AdminRoute() {
 
   if (loading) return <FullPageSpinner label="Checking permissions" />
   if (!isAuthenticated) return <Navigate to="/login" replace />
-  if (!isAdmin) return <Navigate to="/" replace />
+  if (!isAdmin) return <Navigate to="/dashboard" replace />
 
   return <Outlet />
 }
@@ -26,7 +26,7 @@ export function GuestRoute() {
   const { isAuthenticated, loading } = useAuth()
 
   if (loading) return <FullPageSpinner label="Loading" />
-  if (isAuthenticated) return <Navigate to="/" replace />
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
 
   return <Outlet />
 }

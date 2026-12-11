@@ -1,5 +1,5 @@
 export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info'
-export type ScanStatus = 'queued' | 'running' | 'completed' | 'failed' | 'cancelled'
+export type ScanStatus = 'queued' | 'paused' | 'running' | 'completed' | 'failed' | 'cancelled'
 export type VulnerabilityStatus =
   | 'open'
   | 'under_review'
@@ -393,6 +393,24 @@ export interface AdminStats {
   system: { scanner: string; queue_jobs: number; failed_jobs: number }
   recent_users: User[]
   recent_scans: Scan[]
+}
+
+export interface AdminScan extends Scan {
+  user?: User
+  website?: WebsiteSummary & { owner?: User }
+  findings_count?: number
+}
+
+export interface ScannerModule {
+  key: ScanModuleId
+  name: string
+  category: string
+  description: string
+  enabled: boolean
+}
+
+export interface AdminPlan extends SubscriptionPlan {
+  subscribers_count?: number
 }
 
 export interface VerificationInstructions {

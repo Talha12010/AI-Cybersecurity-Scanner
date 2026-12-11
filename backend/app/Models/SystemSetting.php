@@ -18,17 +18,21 @@ class SystemSetting extends Model
 
     public static function get(string $key, mixed $default = null): mixed
     {
-        $setting = Cache::rememberForever('system_setting:'.$key, fn () => static::where('key', $key)->first());
+        $setting = Cache::rememberForever('system_setting:'.$key, function () use ($key): ?array {
+            $setting = static::where('key', $key)->first();
+
+            return $setting ? ['value' => $setting->value, 'type' => $setting->type] : null;
+        });
 
         if (! $setting) {
             return $default;
         }
 
-        return match ($setting->type) {
-            'boolean' => filter_var($setting->value, FILTER_VALIDATE_BOOLEAN),
-            'integer' => (int) $setting->value,
-            'json' => json_decode((string) $setting->value, true) ?? $default,
-            default => $setting->value,
+        return match ($setting['type']) {
+            'boolean' => filter_var($setting['value'], FILTER_VALIDATE_BOOLEAN),
+            'integer' => (int) $setting['value'],
+            'json' => json_decode((string) $setting['value'], true) ?? $default,
+            default => $setting['value'],
         };
     }
 

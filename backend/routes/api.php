@@ -1,9 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AdminAuditLogController;
+use App\Http\Controllers\Api\V1\Admin\AdminModuleController;
+use App\Http\Controllers\Api\V1\Admin\AdminPlanController;
+use App\Http\Controllers\Api\V1\Admin\AdminScanController;
 use App\Http\Controllers\Api\V1\Admin\AdminSettingController;
 use App\Http\Controllers\Api\V1\Admin\AdminStatsController;
 use App\Http\Controllers\Api\V1\Admin\AdminUserController;
+use App\Http\Controllers\Api\V1\Admin\AdminWebsiteController;
 use App\Http\Controllers\Api\V1\AiAnalysisController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -87,6 +91,8 @@ Route::prefix('v1')->group(function () {
             Route::post('scans', [ScanController::class, 'store'])->middleware('throttle:scans');
             Route::get('scans/{scan}', [ScanController::class, 'show']);
             Route::get('scans/{scan}/status', [ScanController::class, 'status']);
+            Route::post('scans/{scan}/pause', [ScanController::class, 'pause']);
+            Route::post('scans/{scan}/resume', [ScanController::class, 'resume']);
             Route::post('scans/{scan}/cancel', [ScanController::class, 'cancel']);
             Route::post('scans/{scan}/retry', [ScanController::class, 'retry'])->middleware('throttle:scans');
             Route::get('scans/{scan}/findings', [ScanController::class, 'findings']);
@@ -97,6 +103,7 @@ Route::prefix('v1')->group(function () {
             Route::get('vulnerabilities/{vulnerability}/ai-analyses', [AiAnalysisController::class, 'vulnerabilityAnalyses']);
 
             Route::get('vulnerabilities', [VulnerabilityController::class, 'index']);
+            Route::post('websites/{website}/vulnerabilities', [VulnerabilityController::class, 'storeManual']);
             Route::get('vulnerabilities/{vulnerability}', [VulnerabilityController::class, 'show']);
             Route::patch('vulnerabilities/{vulnerability}', [VulnerabilityController::class, 'update']);
 
@@ -117,6 +124,14 @@ Route::prefix('v1')->group(function () {
             Route::get('users/{user}', [AdminUserController::class, 'show']);
             Route::patch('users/{user}', [AdminUserController::class, 'update']);
             Route::delete('users/{user}', [AdminUserController::class, 'destroy']);
+            Route::get('websites', [AdminWebsiteController::class, 'index']);
+            Route::get('websites/{website}', [AdminWebsiteController::class, 'show']);
+            Route::get('scans', [AdminScanController::class, 'index']);
+            Route::get('scans/{scan}', [AdminScanController::class, 'show']);
+            Route::get('plans', [AdminPlanController::class, 'index']);
+            Route::put('plans/{plan}', [AdminPlanController::class, 'update']);
+            Route::get('modules', [AdminModuleController::class, 'index']);
+            Route::put('modules', [AdminModuleController::class, 'update']);
             Route::get('settings', [AdminSettingController::class, 'index']);
             Route::put('settings', [AdminSettingController::class, 'update']);
             Route::get('audit-logs', [AdminAuditLogController::class, 'index']);

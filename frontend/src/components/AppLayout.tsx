@@ -1,6 +1,9 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import {
+  Activity,
   Bell,
+  Blocks,
+  Bot,
   CalendarClock,
   ChevronDown,
   CreditCard,
@@ -9,6 +12,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PlusCircle,
   ScanLine,
   Settings,
   ShieldAlert,
@@ -27,26 +31,32 @@ import { cn } from '../lib/utils'
 import { Button } from './ui/Button'
 
 const mainNav = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/websites', label: 'Websites', icon: Globe },
-  { to: '/scans', label: 'Scans', icon: ScanLine },
+  { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { to: '/websites', label: 'My websites', icon: Globe },
+  { to: '/scans/new', label: 'Start new scan', icon: PlusCircle },
+  { to: '/scans', label: 'Scan history', icon: ScanLine, end: true },
   { to: '/vulnerabilities', label: 'Vulnerabilities', icon: ShieldAlert },
-  { to: '/reports', label: 'Reports', icon: FileText },
+  { to: '/reports', label: 'Security reports', icon: FileText },
   { to: '/scheduled-scans', label: 'Scheduled scans', icon: CalendarClock },
-  { to: '/team', label: 'Team', icon: Users },
-  { to: '/subscription', label: 'Subscription', icon: CreditCard },
+  { to: '/ai-assistant', label: 'AI security assistant', icon: Bot },
 ]
 
 const secondaryNav = [
+  { to: '/team', label: 'Team', icon: Users },
+  { to: '/subscription', label: 'Subscription', icon: CreditCard },
   { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
 
 const adminNav = [
-  { to: '/admin', label: 'Admin overview', icon: ShieldCheck, end: true },
+  { to: '/admin', label: 'Admin dashboard', icon: ShieldCheck, end: true },
   { to: '/admin/users', label: 'Users', icon: UserCog },
+  { to: '/admin/websites', label: 'Websites', icon: Globe },
+  { to: '/admin/scans', label: 'Scanning activity', icon: Activity },
+  { to: '/admin/plans', label: 'Subscription plans', icon: CreditCard },
+  { to: '/admin/modules', label: 'Security modules', icon: Blocks },
+  { to: '/admin/audit-logs', label: 'System logs', icon: ScrollText },
   { to: '/admin/settings', label: 'Platform settings', icon: SlidersHorizontal },
-  { to: '/admin/audit-logs', label: 'Audit logs', icon: ScrollText },
 ]
 
 function NavItem({
@@ -134,7 +144,7 @@ export function AppLayout() {
         )}
       >
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
-          <Link to="/" className="flex items-center gap-2.5">
+          <Link to="/dashboard" className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600">
               <ShieldCheck className="h-5 w-5" />
             </span>
@@ -201,7 +211,7 @@ export function AppLayout() {
             <p className="text-sm font-medium text-slate-700">Welcome back, {user?.name.split(' ')[0] ?? 'there'}</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <Button size="sm" onClick={() => navigate('/websites')} className="hidden sm:inline-flex">
+            <Button size="sm" onClick={() => navigate('/scans/new')} className="hidden sm:inline-flex">
               <ScanLine className="h-4 w-4" /> New scan
             </Button>
             <Link
